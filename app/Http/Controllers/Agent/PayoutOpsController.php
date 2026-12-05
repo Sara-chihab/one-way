@@ -6,6 +6,7 @@ use App\Domain\Payout\Actions\ConfirmRecovery;
 use App\Domain\Payout\Actions\PayOwner;
 use App\Http\Controllers\Controller;
 use App\Models\Payout;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,7 +37,7 @@ class PayoutOpsController extends Controller
         $this->authorizeStation($payout);
 
         try {
-            $action($payout);
+            $action($payout, $this->agent());
         } catch (RuntimeException $e) {
             return back()->withErrors(['payout' => $e->getMessage()]);
         }
@@ -49,12 +50,17 @@ class PayoutOpsController extends Controller
         $this->authorizeStation($payout);
 
         try {
-            $action($payout);
+            $action($payout, $this->agent());
         } catch (RuntimeException $e) {
             return back()->withErrors(['payout' => $e->getMessage()]);
         }
 
         return back()->with('success', 'Paiement du loueur validé.');
+    }
+
+    private function agent(): User
+    {
+        return request()->user();
     }
 
     private function authorizeStation(Payout $payout): void
