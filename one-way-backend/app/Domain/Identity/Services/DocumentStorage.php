@@ -2,55 +2,35 @@
 
 namespace App\Domain\Identity\Services;
 
-use App\Domain\Identity\Enums\DocumentStatus;
 use App\Models\IdentityDocument;
-use App\Models\User;
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
-/**
- * Version minimale (stockage privé). PROPRIÉTAIRE : B, qui ajoute les URL signées.
- */
 class DocumentStorage
 {
-    public function disk(): Filesystem
-    {
-        return Storage::disk(config('oneway.documents_disk', 'local'));
-    }
+    private const DISK = 'documents';
 
-    public function store(UploadedFile $file, string $directory): string
+    /** Stocke le fichier chiffré sur le disque privé et crée l'enregistrement. */
+    public function store(UploadedFile $file, int $userId, string $type, ?int $carId = null): IdentityDocument
     {
-        return (string) $this->disk()->putFile($directory, $file);
-    }
+        $path = sprintf('users/%d/%s/%s.bin', $userId, $type, Str::uuid());
 
-    public function delete(?string $path): void
-    {
-        if ($path) {
-            $this->disk()->delete($path);
-        }
-    }
-
-    /** Remplace le document du même type (l’ancien fichier est supprimé). */
-    public function replaceFor(User $user, string $type, UploadedFile $file, ?int $carId = null): IdentityDocument
-    {
-        IdentityDocument::query()
-            ->where('user_id', $user->id)
-            ->where('type', $type)
-            ->where('car_id', $carId)
-            ->get()
-            ->each(function (IdentityDocument $old) {
-                $this->delete($old->path);
-                $old->delete();
-            });
+        Storage::disk(self::DISK)->put($path, Crypt::encryptString($file->get()));
 
         return IdentityDocument::create([
-            'user_id' => $user->id,
-            'car_id' => $carId,
-            'type' => $type,
-            'path' => $this->store($file, 'documents/' . $user->id),
+            'user_id'       => $userId,
+            'car_id'        => $carId,
+            'type'          => $type,
+            'path'          => $path,
             'original_name' => $file->getClientOriginalName(),
-            'status' => DocumentStatus::Pending->value,
+            'status'        => 'pending',
         ]);
+    }
+
+    public function read(IdentityDocument $document): string
+    {
+        return Crypt::decryptString(Storage::disk(self::DISK)->get($document->path));
     }
 }
