@@ -1,4 +1,4 @@
-<?php
+code one-way-backend\routes\web.php<?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,3 +53,6 @@ if (is_file(__DIR__ . '/settings.php')) {
 if (is_file(__DIR__ . '/auth.php')) {
     require __DIR__ . '/auth.php';
 }
+
+require __DIR__.'/loueur.php';
+require __DIR__.'/agent.php';
