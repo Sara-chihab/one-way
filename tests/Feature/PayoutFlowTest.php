@@ -16,7 +16,7 @@ class PayoutFlowTest extends TestCase
 
     private function payout(Station $station, PayoutStatus $status = PayoutStatus::Due): Payout
     {
-        return Payout::factory()->create(['station_id' => $station->id, 'status' => $status, 'amount' => 70000]);
+        return Payout::factory()->create(['station_id' => $station->id, 'status' => $status, 'amount' => 700.00]);
     }
 
     public function test_payment_cannot_be_validated_before_recovery(): void

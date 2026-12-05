@@ -15,18 +15,19 @@ class ValidateOwnerDocuments
     public function __invoke(Car $car, User $agent): Car
     {
         return DB::transaction(function () use ($car, $agent) {
-            $present = $car->documents()->whereIn('type', self::REQUIRED)->pluck('type')->unique();
+            $documents = $car->identityDocuments()->whereIn('type', self::REQUIRED)->get();
 
-            if ($present->count() < count(self::REQUIRED)) {
+            if ($documents->pluck('type')->unique()->count() < count(self::REQUIRED)) {
                 throw new RuntimeException('Carte grise et assurance requises avant validation.');
             }
 
-            $car->documents()->whereIn('type', self::REQUIRED)->update([
-                'verified_at' => now(),
-                'verified_by' => $agent->id,
+            $car->identityDocuments()->whereIn('type', self::REQUIRED)->update([
+                'status'       => 'validated',
+                'validated_by' => $agent->id,
+                'validated_at' => now(),
             ]);
 
-            $car->update(['status' => CarStatus::Available]);
+            $car->update(['status' => 'disponible']);
 
             return $car->refresh();
         });

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
-use App\Models\Document;
+use App\Models\IdentityDocument;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -24,8 +24,8 @@ class DocumentUploadTest extends TestCase
             'document' => UploadedFile::fake()->create('cin.pdf', 200, 'application/pdf'),
         ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('documents', ['owner_id' => $owner->id, 'type' => 'cin']);
-        Storage::disk('documents')->assertExists(Document::where('owner_id', $owner->id)->firstOrFail()->disk_path);
+        $this->assertDatabaseHas('identity_documents', ['user_id' => $owner->id, 'type' => 'cin']);
+        Storage::disk('documents')->assertExists(IdentityDocument::where('user_id', $owner->id)->firstOrFail()->path);
     }
 
     public function test_file_over_5_mb_is_rejected(): void
@@ -40,7 +40,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_document_is_forbidden_to_other_clients(): void
     {
-        $document = Document::factory()->create(['owner_type' => User::class, 'owner_id' => User::factory()->create()->id]);
+        $document = IdentityDocument::factory()->create(['user_id' => User::factory()->create()->id]);
         $intruder = User::factory()->create(['role' => Role::Client]);
 
         $this->actingAs($intruder)

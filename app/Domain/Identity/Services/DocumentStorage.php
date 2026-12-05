@@ -2,7 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
-use App\Models\Document;
+use App\Models\IdentityDocument;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
@@ -12,23 +12,25 @@ class DocumentStorage
 {
     private const DISK = 'documents';
 
-    public function store(UploadedFile $file, string $ownerType, int $ownerId, string $type): Document
+    /** Stocke le fichier chiffré sur le disque privé et crée l'enregistrement. */
+    public function store(UploadedFile $file, int $userId, string $type, ?int $carId = null): IdentityDocument
     {
-        $path = sprintf('%s/%d/%s/%s.bin', class_basename($ownerType), $ownerId, $type, Str::uuid());
+        $path = sprintf('users/%d/%s/%s.bin', $userId, $type, Str::uuid());
 
         Storage::disk(self::DISK)->put($path, Crypt::encryptString($file->get()));
 
-        return Document::create([
-            'owner_type' => $ownerType,
-            'owner_id'   => $ownerId,
-            'type'       => $type,
-            'mime'       => $file->getMimeType(),
-            'disk_path'  => $path,
+        return IdentityDocument::create([
+            'user_id'       => $userId,
+            'car_id'        => $carId,
+            'type'          => $type,
+            'path'          => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'status'        => 'pending',
         ]);
     }
 
-    public function read(Document $document): string
+    public function read(IdentityDocument $document): string
     {
-        return Crypt::decryptString(Storage::disk(self::DISK)->get($document->disk_path));
+        return Crypt::decryptString(Storage::disk(self::DISK)->get($document->path));
     }
 }
