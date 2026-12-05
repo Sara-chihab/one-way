@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+/* Tokens (propriétaire : B, revue A) */
+@theme {
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Source Sans 3', system-ui, sans-serif;
+  --color-asphalt: #1c2b2a;
+  --color-road: #0f6b5c;
+  --color-road-dark: #0a4d42;
+  --color-signal: #f2b705;
+  --color-mist: #eef2f1;
+  --color-line: #d5dedb;
+  --color-danger: #b42318;
+}
+body { background: var(--color-mist); color: var(--color-asphalt); font-family: var(--font-sans); }
+h1, h2, h3 { font-family: var(--font-display); }
+:focus-visible { outline: 3px solid var(--color-signal); outline-offset: 2px; }
