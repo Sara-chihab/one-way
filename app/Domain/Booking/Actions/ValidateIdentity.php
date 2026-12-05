@@ -11,7 +11,7 @@ use App\Models\IdentityDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-
+ 
 class ValidateIdentity
 {
     use ChecksAgentStation;
